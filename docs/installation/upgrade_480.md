@@ -152,6 +152,23 @@ Config classes that override `getEnvValue()` or `initEnvValue()` keep the previo
 
 `RouteCollection` no longer applies `esc(strip_tags())` to namespace, controller, and method values, including custom controllers passed to `resource()` and `presenter()`. Applications relying on HTML tags being stripped or special characters being HTML-encoded must preprocess these values before passing them to the router. Values originating from untrusted sources should be restricted to an explicit allowlist of permitted handlers.
 
+### URI String Casting
+
+Casting a `URI` to a string now returns the URI as it is. Previously, an `http` or `https` URI with the same host as `Config\App::$baseURL` got the `baseURL` subfolder added to its path, and its scheme changed to `https` when `forceGlobalSecureRequests` was enabled.
+
+If you build URLs for your application this way, use `base_url()` instead. With `$baseURL` set to `http://example.com/ci/`:
+
+```php
+// Before
+$url = (string) new URI('http://example.com/users'); // http://example.com/ci/users
+
+// After
+$url = (string) new URI('http://example.com/users'); // http://example.com/users
+$url = base_url('users'); // http://example.com/ci/users
+```
+
+Both `base_url()` and the old behavior use `https` when `forceGlobalSecureRequests` is enabled.
+
 ### Detailed Exception Responses
 
 Detailed API error responses keep the `trace` field. It is empty when `SHOW_DEBUG_BACKTRACE` is disabled. When enabled, each frame contains call and source metadata. Remove any dependency on the former `args` field in API clients.
