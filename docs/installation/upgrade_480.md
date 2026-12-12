@@ -152,6 +152,16 @@ Config classes that override `getEnvValue()` or `initEnvValue()` keep the previo
 
 `RouteCollection` no longer applies `esc(strip_tags())` to namespace, controller, and method values, including custom controllers passed to `resource()` and `presenter()`. Applications relying on HTML tags being stripped or special characters being HTML-encoded must preprocess these values before passing them to the router. Values originating from untrusted sources should be restricted to an explicit allowlist of permitted handlers.
 
+### Removed Request setMethod()
+
+The deprecated `setMethod()` method of `Request` and `OutgoingRequest` has been removed. Use `withMethod()`, which returns a new instance and leaves the original unchanged:
+
+```php
+$request = $request->withMethod('PUT');
+```
+
+For the same reason, method spoofing now replaces the shared `request` service with a new instance. If you keep a reference to the request from before `CodeIgniter::run()`, call `service('request')` again to see the spoofed method.
+
 ### Detailed Exception Responses
 
 Detailed API error responses keep the `trace` field. It is empty when `SHOW_DEBUG_BACKTRACE` is disabled. When enabled, each frame contains call and source metadata. Remove any dependency on the former `args` field in API clients.
